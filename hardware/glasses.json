@@ -1,0 +1,60 @@
+{
+  "_about": "The one place for every hardware number. tools/budget.py checks it, writes firmware/include/sg_board.h from it, and hardware/frame/frame.py draws the frame from it. basis: 'published' has a source, 'geometry' is calculated, 'estimate' must be replaced by a measurement.",
+  "sources": {
+    "projector": "https://www.jb-display.com/product_des/5.html",
+    "optical_module": "https://www.jb-display.com/product_des/7.html",
+    "projector_datasheet": "https://www.scribd.com/document/924479041/JBD (preliminary datasheet, seen only as a search extract)",
+    "radio_chip": "https://www.nordicsemi.com/Products/nRF54LM20A/Reference-layout",
+    "radio_speed": "https://docs.nordicsemi.com/r/bundle/sds_s132/page/sds/s1xx/ble_data_throughput/ble_data_throughput.html",
+    "battery": "https://www.adafruit.com/products/1570",
+    "skin_limit": "https://www.electronics-cooling.com/2025/07/thermal-design-for-externally-worn-wearable-electronics/",
+    "skin_comfort": "https://arxiv.org/pdf/2512.16045",
+    "eye_spacing": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4529256",
+    "impact": "https://www.ecfr.gov/current/title-21/chapter-I/subchapter-H/part-801/subpart-H/section-801.410",
+    "comparison": "https://vrarwiki.com/wiki/Even_Realities_G2"
+  },
+  "display": {
+    "width_px": 640, "height_px": 480, "diagonal_deg": 30, "eyebox_mm": [12.5, 8.0],
+    "nits_full_drive": 8000, "basis": "published",
+    "nits_max": 1500, "nits_saver": 300, "nits_min": 4,
+    "contrast_percent": 60, "scene_reflectance": 0.30, "lens_transmission": 0.85
+  },
+  "projector": {
+    "weight_g": 0.3, "size_allowance_mm": [5.5, 6.0, 8.0],
+    "typical_mw": 60, "loud_mw": 550, "loud_apl": 0.25,
+    "idle_mw": 30, "idle_basis": "estimate", "max_mw": 120, "warm_mw": 70
+  },
+  "battery": {"cells": 2, "mah_each": 100, "nominal_v": 3.7, "size_mm": [31.0, 11.5, 3.8], "weight_g_each": 3.0, "swell_gap_mm": 0.5, "usable": 0.85, "basis": "published, except usable"},
+  "loads_mw": {
+    "_basis": "estimate",
+    "always": {"radio_link_idle": 0.3, "motion_sensor": 0.1, "light_and_wear_sensors": 0.15, "chip_memory_and_power_chip": 0.45},
+    "showing": {"chip_drawing_and_display_bus": 8.0},
+    "listening": {"microphones": 1.0, "audio_coding": 1.5, "radio_audio": 3.0, "outward_light": 4.0}
+  },
+  "converter_efficiency": 0.87,
+  "day": {"worn_h": 15, "showing_h": 2.0, "listening_h": 1.0, "bright_fraction": 0.2, "average_lit": 0.05},
+  "limits": {
+    "skin_warm_dc": 390, "skin_resume_dc": 385, "skin_off_dc": 410,
+    "charge_min_dc": 0, "charge_max_dc": 450, "saver_percent": 15, "empty_percent": 2,
+    "weight_target_g": 55, "battery_hours_target": 15
+  },
+  "radio": {"kbps": 1376, "basis": "published best case", "derate": 0.5},
+  "fit": {"eye_spacing_mm": 63, "eye_spacing_mean": 62.5, "eye_spacing_sd": 4.1, "pupil_mm": 3.0},
+  "weights_g": {
+    "_basis": "estimate",
+    "main_board_with_parts": 3.2, "second_temple_board": 0.8, "flex_cables": 0.8,
+    "pins_and_contacts": 0.8, "nose_pad_skins": 0.6, "glue_and_seals": 0.8
+  },
+  "materials_g_cc": {"frame_nylon_pa12": 1.01, "waveguide_glass": 3.3, "polycarbonate": 1.2},
+  "optics_stack_mm": {"_order": "front to back", "outer_cover": 1.0, "front_gap": 0.3, "waveguide": 0.8, "rear_gap": 0.3, "inner_lens": 1.2},
+  "frame_mm": {
+    "lens": [47.0, 34.0], "lens_corner": 13.0, "bridge": 18.0, "rim": 2.8, "lip": 1.4, "lip_depth": 1.0,
+    "face_plate": 1.2, "clearance": 0.15, "wall": 1.0,
+    "tab": [9.0, 11.0], "tab_center_y": 5.0,
+    "block_back": 10.0, "block_height": 15.5,
+    "temple_height": 13.8, "temple_straight": 96.0, "temple_tail": 42.0, "temple_tail_drop": 23.0,
+    "tail_thickness": 3.4, "splay_deg": 5.5, "ear_behind_hinge": 95.0,
+    "lid": 1.0, "board_mm": [44.0, 11.0, 3.6],
+    "hinge_radius": 2.6, "hinge_pin": 1.6, "hinge_gap": 0.3
+  }
+}

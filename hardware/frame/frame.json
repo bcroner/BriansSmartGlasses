@@ -1,0 +1,24 @@
+{
+  "_about": "Written by frame.py and read by tools/budget.py.",
+  "volume_cc": 23.96,
+  "part_cc": {
+    "front": 9.51,
+    "face_plate": 1.9,
+    "temple_right": 5.16,
+    "lid_right": 1.11,
+    "temple_left": 5.16,
+    "lid_left": 1.11
+  },
+  "lens_area_mm2": 1452.9,
+  "tabbed_area_mm2": 1555.6,
+  "temple_cavity_mm": [
+    86.0,
+    11.8,
+    4.4
+  ],
+  "front_width_mm": 134.8,
+  "between_temples_mm": 122.0,
+  "at_the_ears_mm": 140.2,
+  "front_thickness_mm": 5.9,
+  "temple_length_mm": 138.0
+}
