@@ -1,0 +1,66 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<link rel="icon" href="data:,"><title>BriansSmartGlasses simulator</title>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}
+body{margin:0;background:#15181d;color:#dfe4ea;font:15px/1.45 system-ui,sans-serif}
+main{max-width:1180px;margin:auto;padding:20px;display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:20px}
+@media(max-width:860px){main{grid-template-columns:1fr}}
+#view{width:100%;display:block;border-radius:14px;background:#000}
+#say{display:flex;gap:8px;margin-top:12px}input[type=text]{flex:1;min-width:0;background:#20252c;border:1px solid #3a424d;color:inherit;border-radius:8px;padding:9px;font:inherit}
+fieldset{border:0;padding:0;margin:0 0 18px}legend{font-weight:600;margin-bottom:7px;padding:0}
+button{background:#262c35;color:inherit;border:1px solid #3a424d;border-radius:8px;padding:8px 11px;font:inherit;cursor:pointer;margin:0 5px 6px 0}
+button:hover{background:#313945}button[aria-pressed=true]{background:#1f6b4a;border-color:#2f9468}
+:focus-visible{outline:2px solid #6fd3a4;outline-offset:2px}
+label{display:grid;grid-template-columns:88px 1fr 78px;gap:8px;align-items:center;margin-bottom:7px}label output{text-align:right;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:#3aa876}#status{color:#a5afbb;margin:10px 0 0;min-height:3em}
+</style>
+<main><div><canvas id="view" width="1200" height="750" role="img" aria-label="What the wearer sees"></canvas>
+<form id="say"><input type="text" id="words" aria-label="Words for the captions" placeholder="Start Captions, then type what someone says" maxlength="400"><button>Say</button></form>
+<p id="status" aria-live="off"></p></div>
+<div>
+<fieldset><legend>Phone apps</legend><button data-app="captions">Captions</button><button data-app="directions">Directions</button><button data-app="message">Message</button><button data-app="prompter">Prompter</button><button data-app="">Close</button></fieldset>
+<fieldset><legend>Touch the temple</legend><button data-touch="tap">Tap</button><button data-touch="double_tap">Double tap</button><button data-touch="swipe_back">Swipe back</button><button data-touch="swipe_forward">Swipe forward</button><button data-touch="long_press">Long press: dismiss</button></fieldset>
+<fieldset><legend>Wearer</legend>
+<label>Look up<input type="range" id="pitch" min="-30" max="50" value="0"><output></output></label>
+<button data-flag="worn" aria-pressed="true">Worn</button><button data-flag="phone" aria-pressed="true">Phone in range</button></fieldset>
+<fieldset><legend>Surroundings</legend>
+<label>Light<input type="range" id="lux" min="0" max="5" step="0.05" value="2.7"><output></output></label>
+<label>Skin side<input type="range" id="skin_c" min="25" max="45" step="0.5" value="32"><output></output></label>
+<label>Battery<input type="range" id="cell_mv" min="3250" max="4200" step="10" value="3950"><output></output></label></fieldset>
+</div></main>
+<script>
+const $=q=>document.querySelector(q),all=q=>[...document.querySelectorAll(q)],ctx=$('#view').getContext('2d');
+const post=(d,v)=>fetch('/do',{method:'POST',body:JSON.stringify({do:d,value:v})}).catch(()=>{});
+let lux=500,pitch=0,state={},img=null;
+all('[data-app]').forEach(b=>b.onclick=()=>post('app',b.dataset.app||null));
+all('[data-touch]').forEach(b=>b.onclick=()=>post('touch',b.dataset.touch));
+all('[data-flag]').forEach(b=>b.onclick=()=>{const on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',on);post(b.dataset.flag,on)});
+$('#say').onsubmit=e=>{e.preventDefault();const w=$('#words');if(w.value.trim())post('say',w.value);w.value=''};
+const show={pitch:v=>[+v,v+'°'],lux:v=>{const l=Math.round(10**v);return[l,l.toLocaleString()+' lx']},skin_c:v=>[+v,v+' °C'],cell_mv:v=>[+v,(v/1000).toFixed(2)+' V']};
+for(const k in show){const i=$('#'+k),f=(send)=>{const[v,t]=show[k](i.value);i.nextElementSibling.value=t;if(k=='lux')lux=v;if(k=='pitch')pitch=v;if(send)post(k,v)};i.oninput=()=>f(1);f(0)}
+function street(){                                       // a made-up street, brighter with the light slider
+  const W=1200,H=750,h=430+pitch*9,b=Math.max(.05,Math.min(1,.12+Math.log10(Math.max(lux,1))/5*.95)),c=(r,g,l)=>`rgb(${r*b|0},${g*b|0},${l*b|0})`;
+  ctx.globalCompositeOperation='source-over';
+  const s=ctx.createLinearGradient(0,h-600,0,h);s.addColorStop(0,c(96,140,190));s.addColorStop(1,c(205,214,216));ctx.fillStyle=s;ctx.fillRect(0,0,W,H);
+  ctx.fillStyle=c(104,106,108);ctx.fillRect(0,h,W,H*2);
+  ctx.fillStyle=c(66,68,72);ctx.beginPath();ctx.moveTo(575,h);ctx.lineTo(625,h);ctx.lineTo(1050,h+520);ctx.lineTo(150,h+520);ctx.fill();
+  ctx.fillStyle=c(210,200,150);for(let i=0;i<6;i++){const a=(i/6)**2.2,z=((i+.5)/6)**2.2;ctx.beginPath();ctx.moveTo(600-1-a*9,h+a*520);ctx.lineTo(600+1+a*9,h+a*520);ctx.lineTo(600+1+z*9,h+z*520);ctx.lineTo(600-1-z*9,h+z*520);ctx.fill()}
+  const wall=[[150,92,74],[128,118,104],[92,104,116],[158,140,112]];
+  for(const side of[-1,1])for(let i=0;i<4;i++){const n=540/(1+i*.95),f=540/(1+(i+1)*.95),t=[1.0,.75,1.15,.85][(i+(side>0?2:0))%4],x=v=>600+side*(40+v*1.0),q=wall[(i+(side>0?1:0))%4];
+    ctx.fillStyle=c(...q);ctx.beginPath();ctx.moveTo(x(n),h+n*.42);ctx.lineTo(x(f),h+f*.42);ctx.lineTo(x(f),h-f*t);ctx.lineTo(x(n),h-n*t);ctx.fill();
+    ctx.fillStyle=lux<60?'rgb(196,160,88)':c(60,74,88);for(let r=0;r<4;r++)for(let k=0;k<3;k++){const u=.14+k*.29,m=n+(f-n)*u,m2=n+(f-n)*(u+.15),y=v=>h-v*t*(.12+r*.21),y2=v=>h-v*t*(.24+r*.21);ctx.beginPath();ctx.moveTo(x(m),y(m));ctx.lineTo(x(m2),y(m2));ctx.lineTo(x(m2),y2(m2));ctx.lineTo(x(m),y2(m));ctx.fill()}}
+}
+function draw(){street();
+  if(img&&state.display==='showing'){                     // the display only adds light: contrast is real
+    const behind=Math.max(lux*.081,.4),shown=Math.min(1,state.nits/behind*.75),o=new OffscreenCanvas(640,480),x=o.getContext('2d');
+    x.drawImage(img,0,0);x.globalCompositeOperation='multiply';x.fillStyle='rgb(70,255,120)';x.fillRect(0,0,640,480);
+    ctx.globalCompositeOperation='lighter';ctx.globalAlpha=Math.max(.12,shown);ctx.drawImage(o,200,90,800,600);ctx.globalAlpha=1}
+}
+async function loop(){try{state=await(await fetch('/state')).json();
+  if(state.display==='showing'){img=await createImageBitmap(await(await fetch('/view.png')).blob())}
+  $('#status').textContent=`Display ${state.display}${state.display==='showing'?`, ${state.nits} nits, about ${state.projector_mw} mW each side`:''}. Battery ${state.battery??'?'}%. ${state.ready?'Phone connected':'No phone'}.${state.mic?' Microphone on, outside light lit.':''}${state.events.length?` Last: ${state.events.join(', ')}.`:''}`}
+  catch(e){$('#status').textContent='The simulator has stopped. Start it again in the terminal.'}
+  draw();setTimeout(loop,80)}
+loop();
+</script></html>
